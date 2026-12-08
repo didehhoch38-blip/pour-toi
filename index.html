@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pour toi 🌸</title>
+<meta name="description" content="Quelques fleurs, quelques cœurs… juste pour toi.">
+<meta property="og:title" content="Pour toi 🌸">
+<meta property="og:description" content="Ouvre-moi… j'ai quelque chose pour toi.">
+<meta name="theme-color" content="#1a0b1f">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Poppins:wght@300;400&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --rose:#ff6fa3;
+    --rose-pale:#ffc2d9;
+    --gold:#ffd9a0;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html,body{height:100%;overflow:hidden}
+  body{
+    font-family:'Poppins',system-ui,sans-serif;
+    color:#fff;
+    background:
+      radial-gradient(ellipse at 50% 120%, #6b1f4f 0%, transparent 60%),
+      radial-gradient(ellipse at 10% 0%, #3b1450 0%, transparent 55%),
+      radial-gradient(ellipse at 90% 10%, #4a123a 0%, transparent 50%),
+      #1a0b1f;
+    -webkit-tap-highlight-color:transparent;
+    user-select:none;
+    cursor:pointer;
+  }
+  canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+  #back{z-index:0}
+  #front{z-index:3;pointer-events:none}
+
+  /* --- Écran d'ouverture --- */
+  #intro{
+    position:fixed;inset:0;z-index:10;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;
+    background:rgba(20,6,24,.55);backdrop-filter:blur(6px);
+    transition:opacity 1.2s ease, visibility 1.2s;
+  }
+  #intro.hide{opacity:0;visibility:hidden}
+  .gift{
+    width:120px;height:120px;border-radius:50%;
+    display:grid;place-items:center;
+    background:radial-gradient(circle at 35% 30%, #ff9cc2, #e0336f);
+    box-shadow:0 0 0 0 rgba(255,111,163,.6), 0 20px 50px rgba(224,51,111,.45);
+    animation:pulse 1.8s infinite;
+  }
+  .gift svg{width:58px;height:58px}
+  @keyframes pulse{
+    0%{box-shadow:0 0 0 0 rgba(255,111,163,.55),0 20px 50px rgba(224,51,111,.45);transform:scale(1)}
+    50%{transform:scale(1.06)}
+    70%{box-shadow:0 0 0 30px rgba(255,111,163,0),0 20px 50px rgba(224,51,111,.45)}
+    100%{box-shadow:0 0 0 0 rgba(255,111,163,0),0 20px 50px rgba(224,51,111,.45);transform:scale(1)}
+  }
+  #intro p{font-weight:300;letter-spacing:.18em;text-transform:uppercase;font-size:.8rem;opacity:.85}
+
+  /* --- Carte centrale --- */
+  #card{
+    position:fixed;z-index:2;left:50%;top:50%;
+    transform:translate(-50%,-46%) scale(.96);
+    width:min(88vw,520px);
+    text-align:center;
+    padding:42px 30px 36px;
+    border-radius:28px;
+    background:linear-gradient(160deg,rgba(255,255,255,.12),rgba(255,255,255,.04));
+    border:1px solid rgba(255,255,255,.18);
+    backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+    box-shadow:0 30px 80px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.2);
+    opacity:0;
+    transition:opacity 1.6s ease .4s, transform 1.6s cubic-bezier(.2,.8,.2,1) .4s;
+    pointer-events:none;
+  }
+  #card.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
+  #card h1{
+    font-family:'Great Vibes','Segoe Script','Brush Script MT',cursive;font-weight:400;
+    font-size:clamp(3rem,12vw,4.6rem);line-height:1.05;
+    background:linear-gradient(90deg,var(--rose-pale),#fff,var(--gold),var(--rose-pale));
+    background-size:300% 100%;
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+    animation:shine 6s linear infinite;
+    filter:drop-shadow(0 4px 18px rgba(255,111,163,.45));
+  }
+  @keyframes shine{to{background-position:300% 0}}
+  #msg{
+    margin-top:18px;min-height:5.2em;
+    font-weight:300;font-size:clamp(.98rem,3.6vw,1.12rem);line-height:1.75;
+    color:rgba(255,255,255,.92);
+  }
+  #msg .cursor{display:inline-block;width:2px;height:1.1em;background:var(--rose-pale);vertical-align:-3px;margin-left:2px;animation:blink 1s steps(1) infinite}
+  @keyframes blink{50%{opacity:0}}
+  .sig{
+    margin-top:18px;font-family:'Great Vibes',cursive;font-size:1.9rem;color:var(--rose-pale);
+    opacity:0;transition:opacity 1.5s ease;
+  }
+  .sig.show{opacity:1}
+  .heart-beat{display:inline-block;animation:beat 1.2s infinite}
+  @keyframes beat{0%,100%{transform:scale(1)}15%{transform:scale(1.25)}30%{transform:scale(1)}45%{transform:scale(1.18)}}
+
+  #hint{
+    position:fixed;z-index:4;bottom:max(22px,env(safe-area-inset-bottom));left:0;right:0;
+    text-align:center;font-size:.75rem;letter-spacing:.2em;text-transform:uppercase;
+    color:rgba(255,255,255,.55);opacity:0;transition:opacity 1.5s ease;pointer-events:none;
+  }
+  #hint.show{opacity:1}
+</style>
+</head>
+<body>
+
+<canvas id="back"></canvas>
+
+<div id="card">
+  <h1 id="title">Pour toi</h1>
+  <div id="msg"></div>
+  <div class="sig" id="sig"><span class="heart-beat">♥</span></div>
+</div>
+
+<canvas id="front"></canvas>
+
+<div id="hint">Touche l'écran ✿</div>
+
+<div id="intro">
+  <div class="gift" aria-hidden="true">
+    <svg viewBox="0 0 24 24" fill="#fff"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.7 4.5c2.1 0 3.6 1.2 4.3 2.4h2c.7-1.2 2.2-2.4 4.3-2.4 3.7 0 5.8 3.9 4.3 7.3C19.5 16.4 12 21 12 21z"/></svg>
+  </div>
+  <p>Touche pour ouvrir</p>
+</div>
+
+<script>
+(() => {
+  // ---------- Personnalisation : ?pour=Prénom ----------
+  const params = new URLSearchParams(location.search);
+  const name = (params.get('pour') || '').trim().slice(0, 30);
+  const title = document.getElementById('title');
+  if (name) title.textContent = name;
+
+  const MESSAGE = name
+    ? `Chaque fleur qui tombe ici a été plantée en pensant à toi, ${name}. Et chaque cœur… c'est un peu le mien.`
+    : `Chaque fleur qui tombe ici a été plantée en pensant à toi. Et chaque cœur… c'est un peu le mien.`;
+
+  // ---------- Canvas ----------
+  const back = document.getElementById('back'), bctx = back.getContext('2d');
+  const front = document.getElementById('front'), fctx = front.getContext('2d');
+  let W = 0, H = 0, DPR = Math.min(window.devicePixelRatio || 1, 2);
+  function resize(){
+    W = innerWidth; H = innerHeight;
+    for (const c of [back, front]) {
+      c.width = W * DPR; c.height = H * DPR;
+      c.getContext('2d').setTransform(DPR, 0, 0, DPR, 0, 0);
+    }
+  }
+  addEventListener('resize', resize); resize();
+
+  const rand = (a, b) => a + Math.random() * (b - a);
+  const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+
+  const HEART_COLORS = ['#ff4d8d', '#ff6fa3', '#ff8fb8', '#e0336f', '#ffb3cf', '#ff3b6b'];
+  const FLOWER_SETS = [
+    { petal: '#ffc2d9', center: '#ffd27a' },   // rose pâle
+    { petal: '#ff8fb8', center: '#fff1b8' },   // rose vif
+    { petal: '#ffffff', center: '#ffcf4d' },   // marguerite
+    { petal: '#d9a6ff', center: '#ffe08a' },   // lavande
+    { petal: '#ffd1a8', center: '#ff8a5c' },   // pêche
+    { petal: '#ff6f91', center: '#ffe3a3' },
+  ];
+
+  // ---------- Dessins ----------
+  function drawHeart(ctx, s, color){
+    ctx.beginPath();
+    ctx.moveTo(0, s * 0.3);
+    ctx.bezierCurveTo(0, 0, -s * 0.5, 0, -s * 0.5, s * 0.3);
+    ctx.bezierCurveTo(-s * 0.5, s * 0.6, 0, s * 0.8, 0, s);
+    ctx.bezierCurveTo(0, s * 0.8, s * 0.5, s * 0.6, s * 0.5, s * 0.3);
+    ctx.bezierCurveTo(s * 0.5, 0, 0, 0, 0, s * 0.3);
+    ctx.closePath();
+    const g = ctx.createRadialGradient(-s * .18, s * .25, s * .05, 0, s * .45, s * .7);
+    g.addColorStop(0, 'rgba(255,255,255,.75)');
+    g.addColorStop(.25, color);
+    g.addColorStop(1, color);
+    ctx.fillStyle = g;
+    ctx.fill();
+  }
+
+  function drawFlower(ctx, s, set, petals){
+    const r = s / 2;
+    ctx.fillStyle = set.petal;
+    for (let i = 0; i < petals; i++){
+      ctx.save();
+      ctx.rotate((Math.PI * 2 / petals) * i);
+      ctx.beginPath();
+      ctx.ellipse(0, -r * 0.55, r * 0.32, r * 0.55, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+    // léger voile pour donner du relief
+    ctx.fillStyle = 'rgba(255,255,255,.18)';
+    ctx.beginPath(); ctx.arc(0, 0, r * .55, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = set.center;
+    ctx.beginPath(); ctx.arc(0, 0, r * 0.26, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = 'rgba(160,80,0,.35)';
+    for (let i = 0; i < 6; i++){
+      const a = i * Math.PI / 3;
+      ctx.beginPath(); ctx.arc(Math.cos(a) * r * .12, Math.sin(a) * r * .12, r * .035, 0, Math.PI * 2); ctx.fill();
+    }
+  }
+
+  function drawPetal(ctx, s, color){
+    ctx.beginPath();
+    ctx.moveTo(0, -s / 2);
+    ctx.quadraticCurveTo(s * 0.45, 0, 0, s / 2);
+    ctx.quadraticCurveTo(-s * 0.45, 0, 0, -s / 2);
+    ctx.fillStyle = color;
+    ctx.fill();
+  }
+
+  // ---------- Particules qui tombent (pluie douce) ----------
+  class Faller {
+    constructor(initial){ this.reset(initial); }
+    reset(initial){
+      const t = Math.random();
+      this.type = t < 0.38 ? 'heart' : t < 0.72 ? 'flower' : 'petal';
+      this.depth = rand(0.35, 1);             // effet de profondeur
+      this.size = (this.type === 'petal' ? rand(10, 18) : rand(16, 34)) * this.depth;
+      this.x = rand(-20, W + 20);
+      this.y = initial ? rand(-H, H) : rand(-120, -30);
+      this.vy = rand(0.4, 1.1) * (0.5 + this.depth);
+      this.sway = rand(0.6, 1.8);
+      this.phase = rand(0, Math.PI * 2);
+      this.rot = rand(0, Math.PI * 2);
+      this.vr = rand(-0.02, 0.02);
+      this.alpha = 0.35 + this.depth * 0.6;
+      this.color = pick(HEART_COLORS);
+      this.set = pick(FLOWER_SETS);
+      this.petals = Math.random() < .5 ? 5 : 6;
+      this.flip = rand(0, Math.PI * 2);
+    }
+    update(t){
+      this.y += this.vy;
+      this.x += Math.sin(t * 0.001 * this.sway + this.phase) * 0.6 * this.depth;
+      this.rot += this.vr;
+      this.flip += 0.03;
+      if (this.y > H + 50) this.reset(false);
+    }
+    draw(ctx){
+      ctx.save();
+      ctx.globalAlpha = this.alpha;
+      ctx.translate(this.x, this.y);
+      ctx.rotate(this.type === 'heart' ? Math.sin(this.phase + this.y * .01) * .3 : this.rot);
+      if (this.type === 'petal') ctx.scale(Math.cos(this.flip), 1);
+      if (this.type === 'heart') { ctx.translate(0, -this.size / 2); drawHeart(ctx, this.size, this.color); }
+      else if (this.type === 'flower') drawFlower(ctx, this.size, this.set, this.petals);
+      else drawPetal(ctx, this.size, this.set.petal);
+      ctx.restore();
+    }
+  }
+
+  // ---------- Éclats (explosions au toucher) ----------
+  class Burst {
+    constructor(x, y, big){
+      this.x = x; this.y = y;
+      const a = rand(0, Math.PI * 2), sp = big ? rand(2, 9) : rand(1.5, 6);
+      this.vx = Math.cos(a) * sp; this.vy = Math.sin(a) * sp - (big ? 2 : 1.5);
+      this.type = Math.random() < 0.55 ? 'heart' : 'flower';
+      this.size = big ? rand(16, 38) : rand(12, 28);
+      this.life = 1; this.decay = rand(0.006, 0.014);
+      this.rot = rand(-0.5, 0.5); this.vr = rand(-0.06, 0.06);
+      this.color = pick(HEART_COLORS); this.set = pick(FLOWER_SETS);
+      this.petals = Math.random() < .5 ? 5 : 6;
+    }
+    update(){
+      this.vx *= 0.985; this.vy = this.vy * 0.985 + 0.07;
+      this.x += this.vx; this.y += this.vy;
+      this.rot += this.vr; this.life -= this.decay;
+    }
+    draw(ctx){
+      const s = this.size * (0.6 + 0.4 * Math.min(1, (1 - this.life) * 6));
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, this.life);
+      ctx.translate(this.x, this.y); ctx.rotate(this.rot);
+      if (this.type === 'heart') { ctx.translate(0, -s / 2); drawHeart(ctx, s, this.color); }
+      else drawFlower(ctx, s, this.set, this.petals);
+      ctx.restore();
+    }
+  }
+
+  // ---------- Petites étoiles scintillantes ----------
+  const stars = Array.from({ length: 90 }, () => ({
+    x: Math.random(), y: Math.random() * 0.75, r: rand(.3, 1.3), p: rand(0, Math.PI * 2), s: rand(.5, 1.6)
+  }));
+
+  // ---------- Boucle ----------
+  const count = Math.round(Math.min(110, Math.max(45, (innerWidth * innerHeight) / 14000)));
+  const fallers = [];
+  let bursts = [];
+  let started = false;
+
+  function frame(t){
+    bctx.clearRect(0, 0, W, H);
+    fctx.clearRect(0, 0, W, H);
+
+    for (const st of stars){
+      bctx.globalAlpha = 0.25 + 0.5 * (0.5 + 0.5 * Math.sin(t * 0.001 * st.s + st.p));
+      bctx.fillStyle = '#fff';
+      bctx.beginPath(); bctx.arc(st.x * W, st.y * H, st.r, 0, Math.PI * 2); bctx.fill();
+    }
+    bctx.globalAlpha = 1;
+
+    for (const f of fallers){
+      f.update(t);
+      f.draw(f.depth > 0.86 ? fctx : bctx);   // les plus proches passent devant la carte
+    }
+
+    for (const b of bursts){ b.update(); b.draw(fctx); }
+    bursts = bursts.filter(b => b.life > 0 && b.y < H + 60);
+
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+
+  function burst(x, y, n, big){
+    for (let i = 0; i < n; i++) bursts.push(new Burst(x, y, big));
+    if (bursts.length > 600) bursts.splice(0, bursts.length - 600);
+  }
+
+  // ---------- Texte qui s'écrit ----------
+  function typeWriter(el, text, speed, done){
+    let i = 0;
+    const cursor = document.createElement('span'); cursor.className = 'cursor';
+    const node = document.createTextNode('');
+    el.append(node, cursor);
+    (function step(){
+      node.data = text.slice(0, ++i);
+      if (i < text.length){
+        const c = text[i - 1];
+        setTimeout(step, c === '.' || c === '…' ? speed * 9 : c === ',' ? speed * 4 : speed);
+      } else { setTimeout(() => cursor.remove(), 1800); done && done(); }
+    })();
+  }
+
+  // ---------- Ouverture ----------
+  const intro = document.getElementById('intro');
+  function open(e){
+    if (started) return;
+    started = true;
+    intro.classList.add('hide');
+    const x = e && e.clientX != null ? e.clientX : W / 2;
+    const y = e && e.clientY != null ? e.clientY : H / 2;
+    burst(x, y, 90, true);
+    // la pluie arrive progressivement
+    for (let i = 0; i < count; i++){
+      setTimeout(() => fallers.push(new Faller(false)), i * 60);
+    }
+    setTimeout(() => document.getElementById('card').classList.add('show'), 300);
+    setTimeout(() => typeWriter(document.getElementById('msg'), MESSAGE, 45, () => {
+      document.getElementById('sig').classList.add('show');
+      document.getElementById('hint').classList.add('show');
+      setTimeout(() => document.getElementById('hint').classList.remove('show'), 6000);
+    }), 1900);
+    // quelques explosions spontanées pour l'effet "waouh"
+    [900, 1600, 2400].forEach((d, i) => setTimeout(() =>
+      burst(W * [0.2, 0.8, 0.5][i], H * [0.3, 0.35, 0.18][i], 35, false), d));
+  }
+  intro.addEventListener('click', open);
+
+  // Avant l'ouverture : quelques fleurs flottent déjà en fond
+  for (let i = 0; i < 18; i++) fallers.push(new Faller(true));
+
+  // Toucher / clic = explosion de cœurs et de fleurs
+  addEventListener('pointerdown', e => { if (started) burst(e.clientX, e.clientY, 22, false); });
+  let last = 0;
+  addEventListener('pointermove', e => {
+    if (!started || e.pointerType === 'mouse' && e.buttons === 0 && Math.random() > .25) return;
+    const now = performance.now();
+    if (now - last > 40){ last = now; burst(e.clientX, e.clientY, 2, false); }
+  });
+  addEventListener('keydown', e => { if (!started && (e.key === 'Enter' || e.key === ' ')) open(); });
+})();
+</script>
+</body>
+</html>
